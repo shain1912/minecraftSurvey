@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { supabase } from '../supabaseClient';
+import heroImg from '../assets/hero.png';
 
 const VITE_ALLOWED_IDS = import.meta.env.VITE_ALLOWED_STUDENT_IDS || "";
 
@@ -36,27 +37,43 @@ async function submitSurveyResponse(response) {
 
 function QuestionRadio({ question, options, value, onChange }) {
   return (
-    <div className="space-y-2">
-      <p className="font-medium text-gray-800">{question}</p>
-      <div className="space-y-2">
-        {options.map(item => (
-          <label
-            key={item.value}
-            className={`flex items-center gap-3 px-4 py-3 rounded-lg border cursor-pointer transition-colors ${
-              value === item.value
-                ? 'border-green-500 bg-green-50'
-                : 'border-gray-200 bg-white hover:border-gray-300'
-            }`}
-          >
-            <input
-              type="radio"
-              checked={value === item.value}
-              onChange={() => onChange(item.value)}
-              className="accent-green-600 shrink-0"
-            />
-            <span className="text-sm text-gray-700">{item.label}</span>
-          </label>
-        ))}
+    <div className="space-y-3">
+      <p className="font-bold text-gray-900 text-base">{question}</p>
+      <div className="grid grid-cols-1 gap-2">
+        {options.map(item => {
+          const isSelected = value === item.value;
+          return (
+            <label
+              key={item.value}
+              className={`flex items-start gap-3 p-3.5 border-4 cursor-pointer transition-all ${
+                isSelected
+                  ? 'bg-[#5b8731] border-[#83b652] text-white'
+                  : 'bg-[#686868] border-[#919191] text-[#eaeaea] hover:bg-[#747474]'
+              }`}
+              style={{
+                boxShadow: isSelected
+                  ? 'inset 3px 3px 0 0 rgba(0,0,0,0.5)'
+                  : 'inset -3px -3px 0 0 rgba(0,0,0,0.4)'
+              }}
+            >
+              <input
+                type="radio"
+                checked={isSelected}
+                onChange={() => onChange(item.value)}
+                className="sr-only"
+              />
+              <span className="text-base shrink-0 select-none">
+                {isSelected ? '🟢' : '⚫'}
+              </span>
+              <span 
+                className="text-sm font-bold tracking-wide select-none pt-0.5" 
+                style={{ textShadow: '1px 1px 0 #000' }}
+              >
+                {item.label}
+              </span>
+            </label>
+          );
+        })}
       </div>
     </div>
   );
@@ -195,146 +212,147 @@ export default function Survey() {
 
   if (step === "done") {
     return (
-      <div className="text-center py-20 space-y-4">
-        <div className="text-6xl">✅</div>
-        <h2 className="text-2xl font-bold text-gray-800">설문이 완료되었습니다!</h2>
-        <p className="text-gray-500">{name} 학생, 제출해 주셔서 감사합니다.</p>
-        <p className="text-sm text-gray-400">팀 배정 결과는 관리자가 발표합니다.</p>
+      <div className="MC-container text-center max-w-md">
+        <h2>🎉 설문 제출 완료</h2>
+        <div className="success-msg mb-4">
+          <strong>{name}</strong> 학생, 설문 제출이 완료되었습니다!
+        </div>
+        <p className="help-text">
+          팀 배정 결과는 관리자가 자동 매칭을 진행한 뒤 '팀 결과' 탭에서 확인하실 수 있습니다.
+        </p>
       </div>
     );
   }
 
   if (step === "login") {
     return (
-      <div className="max-w-sm mx-auto pt-12">
-        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8 space-y-6">
-          <div className="text-center space-y-1">
-            <div className="text-4xl mb-3">🎮</div>
-            <h1 className="text-xl font-bold text-gray-900">마인크래프트 팀 빌딩</h1>
-            <p className="text-sm text-gray-500">학번과 이름을 입력해 설문을 시작하세요</p>
+      <div className="MC-container max-w-sm">
+        <img src={heroImg} alt="Minecraft" className="mc-hero-banner" />
+        <h2>학번 조회</h2>
+        <form onSubmit={handleLoginSubmit} className="mc-form">
+          <div className="mc-input-group">
+            <label htmlFor="studentId">학번</label>
+            <input
+              id="studentId"
+              type="text"
+              value={studentId}
+              onChange={(e) => {
+                setStudentId(e.target.value);
+                setErrorMessage(null);
+              }}
+              placeholder="예: 20260001"
+              required
+              className="mc-input"
+            />
           </div>
-          <form onSubmit={handleLoginSubmit} className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">학번</label>
-              <input
-                type="text"
-                value={studentId}
-                onChange={(e) => {
-                  setStudentId(e.target.value);
-                  setErrorMessage(null);
-                }}
-                placeholder="학번을 입력하세요"
-                className={`w-full px-4 py-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 ${
-                  errorMessage ? 'border-red-400' : 'border-gray-300'
-                }`}
-              />
+          <div className="mc-input-group">
+            <label htmlFor="studentName">이름</label>
+            <input
+              id="studentName"
+              type="text"
+              value={name}
+              onChange={(e) => {
+                setName(e.target.value);
+                setErrorMessage(null);
+              }}
+              placeholder="이름을 입력하세요"
+              required
+              className="mc-input"
+            />
+          </div>
+          {errorMessage && (
+            <div className="error-msg">
+              {errorMessage}
             </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">이름</label>
-              <input
-                type="text"
-                value={name}
-                onChange={(e) => {
-                  setName(e.target.value);
-                  setErrorMessage(null);
-                }}
-                placeholder="홍길동"
-                className={`w-full px-4 py-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 ${
-                  errorMessage ? 'border-red-400' : 'border-gray-300'
-                }`}
-              />
-            </div>
-            {errorMessage && (
-              <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
-                {errorMessage}
-              </p>
-            )}
-            <button
-              type="submit"
-              disabled={checking}
-              className="w-full py-3 bg-green-600 text-white font-bold rounded-xl hover:bg-green-700 disabled:opacity-50 transition-colors"
-            >
-              {checking ? "확인 중..." : "설문 시작하기"}
-            </button>
-          </form>
-        </div>
+          )}
+          <button
+            type="submit"
+            disabled={checking}
+            className="mc-btn btn-primary mt-2"
+          >
+            {checking ? "확인 중..." : "설문 시작하기 ➡️"}
+          </button>
+        </form>
       </div>
     );
   }
 
   return (
-    <form onSubmit={handleSurveySubmit} className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-bold text-gray-900">마인크래프트 팀 빌딩 설문</h1>
-        <p className="text-gray-500 mt-1">정직하게 답할수록 더 좋은 팀이 구성됩니다.</p>
+    <div className="MC-container wide">
+      <h2>마인크래프트 팀 빌딩 설문</h2>
+      <div className="help-text mb-6">
+        정직하게 답변할수록 밸런스가 맞는 즐거운 팀이 빌딩됩니다!
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200 p-6 space-y-6">
-        <div>
-          <h2 className="font-bold text-gray-800 text-lg">마인크래프트 역량</h2>
-          <p className="text-sm text-gray-400">게임 플레이 및 기술 경험</p>
+      <form onSubmit={handleSurveySubmit} className="mc-form">
+        {/* Minecraft Competency section */}
+        <div className="space-y-6 bg-[#dcdcdc] border-4 border-[#555] p-5 shadow-[inset_-2px_-2px_0_#fff]">
+          <h3 className="font-bold text-gray-800 text-lg border-b-2 border-gray-400 pb-2">
+            🎮 마인크래프트 역량 (플레이 및 기술 경험)
+          </h3>
+          <QuestionRadio
+            question="Q1. 마인크래프트 서버 운영 경험이 어느 정도인가요?"
+            options={mcOperationsOptions}
+            value={answers.mc_operations}
+            onChange={handleValueChange("mc_operations")}
+          />
+          <div className="border-t-2 border-dashed border-gray-400 my-4" />
+          <QuestionRadio
+            question="Q2. 레드스톤 및 커맨드 블록 활용 경험이 어느 정도인가요?"
+            options={mcTechnicalOptions}
+            value={answers.mc_technical}
+            onChange={handleValueChange("mc_technical")}
+          />
+          <div className="border-t-2 border-dashed border-gray-400 my-4" />
+          <QuestionRadio
+            question="Q3. 기본 조작 능력과 생존 경험은 어느 정도인가요?"
+            options={mcBasicOptions}
+            value={answers.mc_basic}
+            onChange={handleValueChange("mc_basic")}
+          />
         </div>
-        <QuestionRadio
-          question="Q1. 마인크래프트 서버 운영 경험이 어느 정도인가요?"
-          options={mcOperationsOptions}
-          value={answers.mc_operations}
-          onChange={handleValueChange("mc_operations")}
-        />
-        <div className="border-t border-gray-100" />
-        <QuestionRadio
-          question="Q2. 레드스톤 및 커맨드 블록 활용 경험이 어느 정도인가요?"
-          options={mcTechnicalOptions}
-          value={answers.mc_technical}
-          onChange={handleValueChange("mc_technical")}
-        />
-        <div className="border-t border-gray-100" />
-        <QuestionRadio
-          question="Q3. 기본 조작 능력과 생존 경험은 어느 정도인가요?"
-          options={mcBasicOptions}
-          value={answers.mc_basic}
-          onChange={handleValueChange("mc_basic")}
-        />
-      </div>
 
-      <div className="bg-white rounded-xl border border-gray-200 p-6 space-y-6">
-        <div>
-          <h2 className="font-bold text-gray-800 text-lg">비마크 역량</h2>
-          <p className="text-sm text-gray-400">기획, 디자인, 영상 등 제작 역량</p>
+        {/* Non-Minecraft Competency section */}
+        <div className="space-y-6 bg-[#dcdcdc] border-4 border-[#555] p-5 shadow-[inset_-2px_-2px_0_#fff] mt-6">
+          <h3 className="font-bold text-gray-800 text-lg border-b-2 border-gray-400 pb-2">
+            🛠️ 비마크 역량 (기획, 디자인, 미디어 제작 역량)
+          </h3>
+          <QuestionRadio
+            question="Q4. 기획 및 문서 작성 경험이 어느 정도인가요?"
+            options={nmPlanningOptions}
+            value={answers.nm_planning}
+            onChange={handleValueChange("nm_planning")}
+          />
+          <div className="border-t-2 border-dashed border-gray-400 my-4" />
+          <QuestionRadio
+            question="Q5. 디자인 제작 경험이 어느 정도인가요?"
+            options={nmDesignOptions}
+            value={answers.nm_design}
+            onChange={handleValueChange("nm_design")}
+          />
+          <div className="border-t-2 border-dashed border-gray-400 my-4" />
+          <QuestionRadio
+            question="Q6. 영상 및 사진 편집 경험이 어느 정도인가요?"
+            options={nmMediaOptions}
+            value={answers.nm_media}
+            onChange={handleValueChange("nm_media")}
+          />
         </div>
-        <QuestionRadio
-          question="Q4. 기획 및 문서 작성 경험이 어느 정도인가요?"
-          options={nmPlanningOptions}
-          value={answers.nm_planning}
-          onChange={handleValueChange("nm_planning")}
-        />
-        <div className="border-t border-gray-100" />
-        <QuestionRadio
-          question="Q5. 디자인 제작 경험이 어느 정도인가요?"
-          options={nmDesignOptions}
-          value={answers.nm_design}
-          onChange={handleValueChange("nm_design")}
-        />
-        <div className="border-t border-gray-100" />
-        <QuestionRadio
-          question="Q6. 영상 및 사진 편집 경험이 어느 정도인가요?"
-          options={nmMediaOptions}
-          value={answers.nm_media}
-          onChange={handleValueChange("nm_media")}
-        />
-      </div>
 
-      {submitError && (
-        <p className="text-red-600 text-sm bg-red-50 border border-red-200 rounded-lg px-4 py-2">
-          {submitError}
-        </p>
-      )}
-      <button
-        type="submit"
-        disabled={submitting}
-        className="w-full py-3 bg-green-600 text-white font-bold rounded-xl hover:bg-green-700 disabled:opacity-50 transition-colors text-lg"
-      >
-        {submitting ? "제출 중..." : "설문 제출하기"}
-      </button>
-    </form>
+        {submitError && (
+          <div className="error-msg">
+            {submitError}
+          </div>
+        )}
+
+        <button
+          type="submit"
+          disabled={submitting}
+          className="mc-btn btn-success w-full mt-4"
+        >
+          {submitting ? "제출 중..." : "설문 제출하기 ➡️"}
+        </button>
+      </form>
+    </div>
   );
 }

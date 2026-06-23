@@ -5,27 +5,27 @@ const TIER_META = {
   netherite: {
     label: "네더라이트",
     emoji: "🔮",
-    color: "text-purple-800",
-    bg: "bg-purple-100 border-purple-300",
+    color: "text-[#d1a3ff]",
+    bg: "bg-[#2d1b4e] border-[#5a3b8e]",
     role: "메인 리더"
   },
   diamond: {
     label: "다이아몬드",
     emoji: "💎",
-    color: "text-cyan-700",
-    bg: "bg-cyan-100 border-cyan-300",
+    color: "text-[#55ffff]",
+    bg: "bg-[#1b434e] border-[#3b7e8e]",
     role: "빌더"
   },
   iron: {
     label: "철광석",
     emoji: "🪨",
-    color: "text-gray-600",
-    bg: "bg-gray-100 border-gray-300",
+    color: "text-[#dddddd]",
+    bg: "bg-[#3f3f3f] border-[#6b6b6b]",
     role: "뉴비"
   }
 };
 
-// Team Allocation Algorithm
+// Team Allocation Algorithm (10 teams)
 async function allocateTeams(studentsList) {
   // Sort by total_score descending
   const sorted = [...studentsList].sort((a, b) => b.total_score - a.total_score);
@@ -134,17 +134,15 @@ export default function AdminDashboard({ isAdmin }) {
   }, [isAdmin]);
 
   const handleAutoAllocate = async () => {
-    console.log("Auto-allocate button clicked. Students list:", students);
-    console.log("Starting auto-allocation process...");
+    console.log("Auto-allocate button clicked. Starting auto-allocation...");
     setProcessing(true);
     setErrorMessage(null);
     try {
       await allocateTeams(students);
-      console.log("Allocation successfully saved to DB. Refreshing dashboard list...");
+      console.log("Allocation successfully saved. Refreshing dashboard...");
       await fetchStudents();
-      console.log("Dashboard list refreshed.");
     } catch (err) {
-      console.error("Auto allocation process failed:", err);
+      console.error("Auto allocation failed:", err);
       setErrorMessage(err instanceof Error ? err.message : "배정 실패");
     } finally {
       setProcessing(false);
@@ -157,11 +155,10 @@ export default function AdminDashboard({ isAdmin }) {
     setErrorMessage(null);
     try {
       await resetAllocations();
-      console.log("Reset successfully saved to DB. Refreshing dashboard list...");
+      console.log("Reset successfully saved. Refreshing dashboard...");
       await fetchStudents();
-      console.log("Dashboard list refreshed.");
     } catch (err) {
-      console.error("Reset process failed:", err);
+      console.error("Reset failed:", err);
       setErrorMessage(err instanceof Error ? err.message : "초기화 실패");
     } finally {
       setProcessing(false);
@@ -174,43 +171,50 @@ export default function AdminDashboard({ isAdmin }) {
     try {
       const { error } = await supabase.from("students").delete().eq("id", id);
       if (error) throw error;
-      console.log(`Deleted student ${name} from DB. Updating local state...`);
+      console.log(`Deleted student ${name}. Updating local state...`);
       setStudents(prev => prev.filter(s => s.id !== id));
     } catch (err) {
-      console.error("Delete process failed:", err);
+      console.error("Delete failed:", err);
       setErrorMessage(err instanceof Error ? err.message : "삭제 실패");
     }
   };
 
   if (!isAdmin) {
     return (
-      <div className="text-center py-24 space-y-4">
-        <div className="text-5xl">🔒</div>
-        <h2 className="text-xl font-bold text-gray-700">관리자 전용 페이지</h2>
-        <p className="text-gray-500">오른쪽 상단의 관리자 로그인을 이용해주세요.</p>
+      <div className="MC-container text-center max-w-md">
+        <h2>🔒 관리자 전용</h2>
+        <div className="error-msg mb-4">
+          접근 권한이 없습니다!
+        </div>
+        <p className="help-text">
+          우측 상단의 '관리자' 버튼을 눌러 올바른 비밀번호를 입력해 주십시오.
+        </p>
       </div>
     );
   }
 
   if (loading) {
-    return <div className="text-center py-16 text-gray-500">불러오는 중...</div>;
+    return (
+      <div className="MC-container text-center">
+        <p className="loading-text">로딩 중...</p>
+      </div>
+    );
   }
 
   const hasAllocations = students.some(s => s.tier !== null);
 
   return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-start">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">관리자 대시보드</h1>
-          <p className="text-gray-500 mt-0.5">
-            총 <strong className="text-gray-800">{students.length}</strong>명 응답 완료
-          </p>
+    <div className="MC-container wide">
+      <h2>관리자 대시보드</h2>
+
+      <div className="admin-actions mt-4 mb-4 flex justify-between items-center flex-wrap gap-4">
+        <div className="font-bold text-gray-800">
+          총 <strong className="text-green-700">{students.length}</strong>명 응답 완료
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 flex-wrap">
           <button
             onClick={fetchStudents}
-            className="px-3 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50 transition-colors"
+            className="mc-btn btn-secondary text-sm px-4 py-2"
           >
             새로고침
           </button>
@@ -218,7 +222,7 @@ export default function AdminDashboard({ isAdmin }) {
             <button
               onClick={handleReset}
               disabled={processing}
-              className="px-3 py-2 border border-red-200 text-red-600 rounded-lg text-sm hover:bg-red-50 disabled:opacity-50 transition-colors"
+              className="mc-btn btn-danger text-sm px-4 py-2"
             >
               초기화
             </button>
@@ -226,7 +230,7 @@ export default function AdminDashboard({ isAdmin }) {
           <button
             onClick={handleAutoAllocate}
             disabled={processing || students.length === 0}
-            className="px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700 disabled:opacity-50 transition-colors"
+            className="mc-btn btn-primary text-sm px-4 py-2"
           >
             {processing ? "처리 중..." : "티어/팀 자동 배정"}
           </button>
@@ -234,106 +238,92 @@ export default function AdminDashboard({ isAdmin }) {
       </div>
 
       {errorMessage && (
-        <p className="text-red-600 text-sm bg-red-50 border border-red-200 rounded-lg px-4 py-2">
+        <div className="error-msg mb-4">
           {errorMessage}
-        </p>
+        </div>
       )}
 
-      {/* Tier Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      {/* Tier Summary stats bar */}
+      <div className="stats-box mb-6">
         {Object.entries(TIER_META).map(([tierKey, meta]) => {
           const count = students.filter(s => s.tier === tierKey).length;
           return (
-            <div key={tierKey} className={`rounded-xl border p-4 text-center ${meta.bg}`}>
-              <div className="text-xl mb-1">{meta.emoji}</div>
-              <div className={`text-xs font-semibold ${meta.color}`}>{meta.label}</div>
-              <div className={`text-2xl font-black mt-1 ${meta.color}`}>{count}</div>
-              <div className={`text-xs mt-0.5 ${meta.color} opacity-75`}>{meta.role}</div>
+            <div key={tierKey} className="stat-item">
+              <span>{meta.emoji} {meta.label}</span>
+              <strong className="text-gold">{count}명</strong>
+              <small className="text-xs text-gray-400 font-bold">{meta.role}</small>
             </div>
           );
         })}
       </div>
 
       {/* Submissions Table */}
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-        <table className="w-full text-sm">
+      <div className="table-responsive">
+        <table className="mc-table">
           <thead>
-            <tr className="bg-gray-50 border-b border-gray-200">
-              <th className="text-left px-4 py-3 font-semibold text-gray-600 w-8">#</th>
-              <th className="text-left px-4 py-3 font-semibold text-gray-600">이름</th>
-              <th className="text-left px-4 py-3 font-semibold text-gray-600">학번</th>
-              <th className="text-right px-4 py-3 font-semibold text-gray-600">마크</th>
-              <th className="text-right px-4 py-3 font-semibold text-gray-600">비마크</th>
-              <th className="text-right px-4 py-3 font-semibold text-gray-600">총점</th>
-              <th className="text-center px-4 py-3 font-semibold text-gray-600">티어</th>
-              <th className="text-center px-4 py-3 font-semibold text-gray-600">역할</th>
-              <th className="text-center px-4 py-3 font-semibold text-gray-600">팀</th>
-              <th className="px-4 py-3 w-12"></th>
+            <tr>
+              <th style={{ width: '60px' }}>#</th>
+              <th>이름</th>
+              <th>학번</th>
+              <th className="text-right">마크</th>
+              <th className="text-right">비마크</th>
+              <th className="text-right">총점</th>
+              <th className="text-center">티어</th>
+              <th className="text-center">역할</th>
+              <th className="text-center">팀조</th>
+              <th style={{ width: '80px' }}></th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
+          <tbody>
             {students.map((student, index) => {
               const tier = student.tier;
               const meta = tier ? TIER_META[tier] : null;
               const isTopThree = index < 3;
               return (
-                <tr
-                  key={student.id}
-                  className={`transition-colors hover:bg-gray-50 ${
-                    isTopThree ? 'bg-amber-50/40' : ''
-                  }`}
-                >
-                  <td className="px-4 py-3 text-gray-400 font-mono text-xs">
-                    {isTopThree ? ["🥇", "🥈", "🥉"][index] : <span className="pl-1">{index + 1}</span>}
+                <tr key={student.id}>
+                  <td className="font-mono text-sm">
+                    {isTopThree ? ["🥇", "🥈", "🥉"][index] : index + 1}
                   </td>
-                  <td className="px-4 py-3 font-medium text-gray-900">{student.name}</td>
-                  <td className="px-4 py-3 text-gray-400 font-mono text-xs">{student.student_id}</td>
-                  <td className="px-4 py-3 text-right">
-                    <span className="text-cyan-700 font-medium">{student.minecraft_score}</span>
-                    <span className="text-gray-300 text-xs">/10</span>
+                  <td className="font-bold">{student.name}</td>
+                  <td className="font-mono text-xs text-gray-400">{student.student_id}</td>
+                  <td className="text-right text-[#55ffff] font-bold">
+                    {student.minecraft_score}
                   </td>
-                  <td className="px-4 py-3 text-right">
-                    <span className="text-blue-600 font-medium">{student.non_minecraft_score}</span>
-                    <span className="text-gray-300 text-xs">/10</span>
+                  <td className="text-right text-[#d1a3ff] font-bold">
+                    {student.non_minecraft_score}
                   </td>
-                  <td className="px-4 py-3 text-right">
-                    <span className="font-bold text-gray-900">
-                      {student.total_score !== undefined ? Number(student.total_score).toFixed(1) : "0.0"}
-                    </span>
-                    <span className="text-gray-300 text-xs">/10</span>
+                  <td className="text-right text-[#ffff55] font-bold">
+                    {student.total_score !== undefined ? Number(student.total_score).toFixed(1) : "0.0"}
                   </td>
-                  <td className="px-4 py-3 text-center">
+                  <td className="text-center">
                     {meta ? (
-                      <span
-                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold border ${meta.bg} ${meta.color}`}
+                      <span 
+                        className={`inline-flex items-center gap-1.5 px-2 py-0.5 border border-black text-xs font-bold ${meta.bg} ${meta.color}`}
+                        style={{ textShadow: '1px 1px 0 rgba(0,0,0,0.8)' }}
                       >
-                        <span>{meta.emoji}</span>
-                        {meta.label}
+                        {meta.emoji} {meta.label}
                       </span>
                     ) : (
-                      <span className="text-gray-300 text-xs">미배정</span>
+                      <span className="text-gray-500 text-xs">미배정</span>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-center">
+                  <td className="text-center">
                     {meta ? (
-                      <span className={`text-xs font-medium ${meta.color}`}>{meta.role}</span>
-                    ) : (
-                      <span className="text-gray-300">-</span>
-                    )}
-                  </td>
-                  <td className="px-4 py-3 text-center">
-                    {student.team_number ? (
-                      <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-green-100 text-green-800 text-xs font-bold">
-                        {student.team_number}
+                      <span className={`text-xs font-bold ${meta.color}`} style={{ textShadow: '1px 1px 0 rgba(0,0,0,0.8)' }}>
+                        {meta.role}
                       </span>
                     ) : (
-                      <span className="text-gray-300">-</span>
+                      <span className="text-gray-500">-</span>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-center">
+                  <td className="text-center font-black text-[#55ff55]">
+                    {student.team_number ? `${student.team_number}조` : "-"}
+                  </td>
+                  <td className="text-center">
                     <button
                       onClick={() => handleDelete(student.id, student.name)}
-                      className="text-gray-300 hover:text-red-500 transition-colors text-xs"
+                      className="mc-btn btn-danger text-xs"
+                      style={{ fontSize: '10px', padding: '4px 8px' }}
                     >
                       삭제
                     </button>
@@ -344,9 +334,9 @@ export default function AdminDashboard({ isAdmin }) {
           </tbody>
         </table>
         {students.length === 0 && (
-          <div className="text-center py-16 text-gray-400">
+          <div className="text-center py-16 text-gray-500 font-bold">
             <div className="text-3xl mb-2">📋</div>
-            아직 응답이 없습니다.
+            아직 설문 응답이 없습니다.
           </div>
         )}
       </div>

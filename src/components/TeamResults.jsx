@@ -5,22 +5,22 @@ const TIER_META = {
   netherite: {
     label: "네더라이트",
     emoji: "🔮",
-    color: "text-purple-800",
-    bg: "bg-purple-100 border-purple-300",
+    color: "text-[#d1a3ff]",
+    bg: "bg-[#2d1b4e] border-[#5a3b8e]",
     role: "메인 리더"
   },
   diamond: {
     label: "다이아몬드",
     emoji: "💎",
-    color: "text-cyan-700",
-    bg: "bg-cyan-100 border-cyan-300",
+    color: "text-[#55ffff]",
+    bg: "bg-[#1b434e] border-[#3b7e8e]",
     role: "빌더"
   },
   iron: {
     label: "철광석",
     emoji: "🪨",
-    color: "text-gray-600",
-    bg: "bg-gray-100 border-gray-300",
+    color: "text-[#dddddd]",
+    bg: "bg-[#3f3f3f] border-[#6b6b6b]",
     role: "뉴비"
   }
 };
@@ -52,11 +52,19 @@ export default function TeamResults() {
   }, []);
 
   if (loading) {
-    return <div className="text-center py-16 text-gray-500">불러오는 중...</div>;
+    return (
+      <div className="MC-container text-center">
+        <p className="loading-text">데이터를 불러오는 중...</p>
+      </div>
+    );
   }
 
   if (error) {
-    return <div className="text-center py-16 text-red-500">{error}</div>;
+    return (
+      <div className="MC-container text-center">
+        <div className="error-msg">{error}</div>
+      </div>
+    );
   }
 
   const allocated = students.filter(s => s.team_number !== null);
@@ -64,12 +72,18 @@ export default function TeamResults() {
 
   if (allocated.length === 0) {
     return (
-      <div className="text-center py-16 space-y-3">
-        <div className="text-4xl">⏳</div>
-        <h2 className="text-xl font-bold text-gray-700">아직 팀이 배정되지 않았습니다</h2>
-        <p className="text-gray-500">관리자가 팀 배정을 완료하면 결과가 표시됩니다.</p>
+      <div className="MC-container text-center max-w-md">
+        <h2>⏳ 팀 미배정</h2>
+        <div className="error-msg mb-4">
+          아직 팀이 배정되지 않았습니다!
+        </div>
+        <p className="help-text">
+          관리자가 팀 자동 배정을 완료하면 이 페이지에서 결과를 조회할 수 있습니다.
+        </p>
         {unallocated.length > 0 && (
-          <p className="text-sm text-gray-400">현재 {unallocated.length}명 응답 완료</p>
+          <p className="text-sm text-gray-700 font-bold mt-4">
+            현재 설문 완료 인원: {unallocated.length}명
+          </p>
         )}
       </div>
     );
@@ -88,58 +102,85 @@ export default function TeamResults() {
   }
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-gray-900">팀 배정 결과</h1>
-        <p className="text-gray-500">{maxTeamNumber}개 팀 / 총 {allocated.length}명</p>
+    <div className="MC-container wide">
+      <h2>팀 배정 결과</h2>
+      <div className="help-text mb-6">
+        총 {maxTeamNumber}개 팀 / 배정된 인원 {allocated.length}명
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      {/* Tier explanation bar */}
+      <div className="flex flex-wrap justify-center gap-3 mb-6">
         {Object.entries(TIER_META).map(([key, meta]) => (
           <span
             key={key}
-            className={`px-3 py-1 rounded-full text-xs font-medium border ${meta.bg} ${meta.color}`}
+            className={`px-3 py-1.5 border-2 border-black text-xs font-bold flex items-center gap-1.5 ${meta.bg} ${meta.color}`}
+            style={{ textShadow: '1px 1px 0 rgba(0,0,0,0.8)' }}
           >
-            {meta.emoji} {meta.label} · {meta.role}
+            <span>{meta.emoji}</span>
+            <span>{meta.label} ({meta.role})</span>
           </span>
         ))}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      {/* Teams Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
         {Object.entries(teams).map(([teamNo, members]) => (
           <div
             key={teamNo}
-            className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm"
+            className="bg-[#c6c6c6] border-4 border-black overflow-hidden shadow-[inset_-3px_-3px_0_#555,inset_3px_3px_0_#fff]"
           >
-            <div className="bg-green-700 text-white px-4 py-3 flex justify-between items-center">
-              <span className="font-bold text-lg">{teamNo}조</span>
-              <span className="text-green-200 text-sm">{members.length}명</span>
+            {/* Minecraft Grass Block Top Header style */}
+            <div className="bg-[#5b8731] border-b-4 border-black text-white px-4 py-3 flex justify-between items-center shadow-[inset_0_3px_0_#83b652]">
+              <span className="font-bold text-lg" style={{ textShadow: '2px 2px 0 #3f5f22' }}>
+                {teamNo}조
+              </span>
+              <span className="text-[#ffff55] text-sm font-bold" style={{ textShadow: '1.5px 1.5px 0 #000' }}>
+                {members.length}명
+              </span>
             </div>
-            <div className="divide-y divide-gray-100">
+
+            {/* List of members inside card */}
+            <div className="divide-y-2 divide-dashed divide-[#9e9e9e] p-2 bg-[#dbdbdb]">
               {members.map(member => {
                 const tier = member.tier;
                 const meta = tier ? TIER_META[tier] : null;
                 return (
-                  <div key={member.id} className="px-4 py-3 flex items-center justify-between">
+                  <div key={member.id} className="p-3 flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      {meta && <span className="text-lg">{meta.emoji}</span>}
+                      {meta && <span className="text-base">{meta.emoji}</span>}
                       <div>
-                        <span className="font-medium text-gray-800">{member.name}</span>
+                        <span className="font-bold text-[#212121]">{member.name}</span>
                         {meta && (
-                          <p className={`text-xs font-medium ${meta.color}`}>
+                          <p 
+                            className={`text-[10px] font-bold ${meta.color}`}
+                            style={{ 
+                              textShadow: '1px 1px 0 rgba(0,0,0,0.8)',
+                              backgroundColor: 'rgba(0,0,0,0.3)',
+                              padding: '2px 4px',
+                              marginTop: '2px'
+                            }}
+                          >
                             {meta.role}
                           </p>
                         )}
                       </div>
                     </div>
                     {meta && (
-                      <span className={`px-2 py-0.5 rounded-full text-xs font-medium border ${meta.bg} ${meta.color}`}>
+                      <span 
+                        className={`px-2 py-0.5 border-2 border-black text-[10px] font-bold ${meta.bg} ${meta.color}`} 
+                        style={{ textShadow: '1px 1px 0 rgba(0,0,0,0.8)' }}
+                      >
                         {meta.label}
                       </span>
                     )}
                   </div>
                 );
               })}
+              {members.length === 0 && (
+                <div className="text-center py-4 text-gray-500 font-bold text-sm">
+                  비어있음
+                </div>
+              )}
             </div>
           </div>
         ))}
